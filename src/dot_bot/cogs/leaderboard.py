@@ -52,10 +52,13 @@ class LeaderboardCog(commands.Cog):
             return
 
         leaderboard_message = "Leaderboard:\n"
-        for i, (user_id, message_count) in enumerate(leaderboard):
-            user = interaction.guild.get_member(int(user_id))
-            display_name = user.display_name if user is not None else f"User {user_id}"
-            leaderboard_message += f"{i + 1}. {display_name}: {message_count} messages\n"
+        leaderboard_with_usernames = [
+            (user.display_name, message_count)
+            for user_id, message_count in leaderboard
+            if (user := interaction.guild.get_member(int(user_id)))
+        ]
+        for i, (username, message_count) in enumerate(leaderboard_with_usernames):
+            leaderboard_message += f"{i + 1}. {username}: {message_count} messages\n"
 
         await interaction.followup.send(leaderboard_message)
 
