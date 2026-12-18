@@ -1,6 +1,7 @@
+import random as rand
+
 from discord import app_commands
 from discord.ext import commands
-import random as rand
 
 
 class OtherCog(commands.Cog):
