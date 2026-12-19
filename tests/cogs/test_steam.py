@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import discord
+
 from dot_bot.cogs.steam import SteamCog
 
 
@@ -57,9 +59,10 @@ async def test_select_users_reports_games_in_common():
 
     assert steam_api.user_ids == [123, 456]
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    assert embed.title == "Games in Common"
-    assert "Users: Alice, Bob" in embed.description
-    assert "Games: Outer Wilds" in embed.description
+    assert isinstance(embed, discord.Embed)
+    assert "Alice" in embed.description
+    assert "Bob" in embed.description
+    assert "Outer Wilds" in embed.description
 
 
 async def test_select_users_warns_when_no_games_are_found():
@@ -72,8 +75,9 @@ async def test_select_users_warns_when_no_games_are_found():
     await view.select_users.callback(interaction)
 
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    assert "Games: None!" in embed.description
-    assert "nobody has any games!" in embed.description
+    assert "None!" in embed.description
+    assert embed.footer.text is not None
+    assert "nobody has any games" in embed.footer.text
 
 
 async def test_select_users_warns_when_one_user_has_no_games():
@@ -86,5 +90,22 @@ async def test_select_users_warns_when_one_user_has_no_games():
     await view.select_users.callback(interaction)
 
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    assert "Games: Outer Wilds" in embed.description
-    assert "Bob has no games" in embed.description
+    assert "Outer Wilds" in embed.description
+    assert embed.footer.text is not None
+    assert "Bob" in embed.footer.text
+    assert "no games" in embed.footer.text
+
+
+async def test_select_users_truncates_long_game_lists():
+    games = {f"Game {index}" for index in range(1000)}
+    steam_api = MockSteamAPI(games=games, counts={123: 1000, 456: 1000})
+    view = SteamCog.UserSelectView(steam_api)
+    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
+    members = [SimpleNamespace(id=123, display_name="Alice"), SimpleNamespace(id=456, display_name="Bob")]
+    view.select_users._values = members
+
+    await view.select_users.callback(interaction)
+
+    embed = interaction.response.edit_message.await_args.kwargs["embed"]
+    assert len(embed.description) == 4096
+    assert embed.description.endswith("...")
