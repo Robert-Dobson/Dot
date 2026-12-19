@@ -17,8 +17,8 @@ class SteamCog(commands.Cog):
         self.steam_api = steam_api
 
     @app_commands.command(description="Update steamid mapping for a given user")
-    async def update_steam_mapping(self, interaction: discord.Interaction, discord_user: discord.Member, steam_id: int):
-        await self.steam_api.set_discord_to_steam_id_mapping(discord_user.id, steam_id)
+    async def update_steam_mapping(self, interaction: discord.Interaction, discord_user: discord.Member, steam_id: str):
+        await self.steam_api.set_discord_to_steam_id_mapping(discord_user.id, int(steam_id))
         await interaction.response.send_message("Done!", ephemeral=True)
 
     class UserSelectView(discord.ui.View):

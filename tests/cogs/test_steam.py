@@ -27,7 +27,7 @@ async def test_update_steam_mapping():
     cog = create_cog(steam_api)
     interaction = SimpleNamespace(response=SimpleNamespace(send_message=AsyncMock()))
 
-    await cog.update_steam_mapping.callback(cog, interaction, SimpleNamespace(id=123), 456)
+    await cog.update_steam_mapping.callback(cog, interaction, SimpleNamespace(id=123), "456")
 
     assert steam_api.mapping_calls == [(123, 456)]
     interaction.response.send_message.assert_awaited_once_with("Done!", ephemeral=True)
