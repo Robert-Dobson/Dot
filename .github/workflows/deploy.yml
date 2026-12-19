@@ -1,0 +1,20 @@
+name: Deploy Bot
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull, update package, and restart
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: github-deploy
+          key: ${{ secrets.OCI_SSH_KEY }}
+          script: |
+            cd /opt/dot
+            git pull --ff-only
+            UV_PYTHON_INSTALL_DIR=/opt/uv-python uv pip install --python ./venv/bin/python --upgrade .
+            sudo /usr/bin/systemctl restart discordbot
