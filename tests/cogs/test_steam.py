@@ -86,3 +86,17 @@ async def test_select_users_warns_when_one_user_has_no_games():
     interaction.response.send_message.assert_awaited_once_with(
         "Games in common : Outer Wilds\nBob has no games, there probably was an issue! Try adding the mapping"
     )
+
+
+async def test_select_users_truncates_long_game_lists():
+    games = {f"Game {i:03d} " + "x" * 30 for i in range(100)}
+    steam_api = MockSteamAPI(games=games, counts={123: 4})
+    view = SteamCog.UserSelectView(steam_api)
+    interaction = SimpleNamespace(response=SimpleNamespace(send_message=AsyncMock()))
+    view.select_users._values = [SimpleNamespace(id=123, name="Alice")]
+
+    await view.select_users.callback(interaction)
+
+    sent_message = interaction.response.send_message.await_args.args[0]
+    assert len(sent_message) == 2000
+    assert sent_message.endswith("...")

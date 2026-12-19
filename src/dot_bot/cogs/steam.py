@@ -26,7 +26,7 @@ class SteamCog(commands.Cog):
             super().__init__()
             self.steam_api = steam_api
 
-        @discord.ui.select(cls=discord.ui.UserSelect, placeholder="Choose member(s)...", min_values=1, max_values=10)
+        @discord.ui.select(cls=discord.ui.UserSelect, placeholder="Choose member(s)...", min_values=2, max_values=10)
         async def select_users(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
             members = select.values
             user_ids = [member.id for member in members]
@@ -39,6 +39,8 @@ class SteamCog(commands.Cog):
                     if counts[user_id] == 0:
                         response += f"\n{member.name} has no games, there probably was an issue! Try adding the mapping"
 
+            if len(response) > 2000:
+                response = response[:1997] + "..."
             await interaction.response.send_message(response)
 
     @app_commands.command(description="Returns the games in common for the selected discord users")
