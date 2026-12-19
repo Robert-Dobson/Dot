@@ -44,7 +44,7 @@ class SteamCog(commands.Cog):
 
             results_embed = discord.Embed(title="Games in Common", description=response, color=discord.Color.blurple())
 
-            await interaction.edit_original_response(embed=results_embed)
+            await interaction.response.edit_message(embed=results_embed)
             self.stop()
 
     @app_commands.command(description="Returns the games in common for the selected discord users")

@@ -49,14 +49,14 @@ async def test_get_games_in_common_opens_user_select():
 async def test_select_users_reports_games_in_common():
     steam_api = MockSteamAPI(games={"Outer Wilds"}, counts={123: 4, 456: 3})
     view = SteamCog.UserSelectView(steam_api)
-    interaction = SimpleNamespace(edit_original_response=AsyncMock())
+    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
     members = [SimpleNamespace(id=123, name="Alice"), SimpleNamespace(id=456, name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
 
     assert steam_api.user_ids == [123, 456]
-    embed = interaction.edit_original_response.await_args.kwargs["embed"]
+    embed = interaction.response.edit_message.await_args.kwargs["embed"]
     assert embed.title == "Games in Common"
     assert "Users: Alice, Bob" in embed.description
     assert "Games: Outer Wilds" in embed.description
@@ -65,13 +65,13 @@ async def test_select_users_reports_games_in_common():
 async def test_select_users_warns_when_no_games_are_found():
     steam_api = MockSteamAPI(games=set(), counts={123: 0, 456: 0})
     view = SteamCog.UserSelectView(steam_api)
-    interaction = SimpleNamespace(edit_original_response=AsyncMock())
+    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
     members = [SimpleNamespace(id=123, name="Alice"), SimpleNamespace(id=456, name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
 
-    embed = interaction.edit_original_response.await_args.kwargs["embed"]
+    embed = interaction.response.edit_message.await_args.kwargs["embed"]
     assert "Games: None!" in embed.description
     assert "nobody has any games!" in embed.description
 
@@ -79,13 +79,13 @@ async def test_select_users_warns_when_no_games_are_found():
 async def test_select_users_warns_when_one_user_has_no_games():
     steam_api = MockSteamAPI(games={"Outer Wilds"}, counts={123: 4, 456: 0})
     view = SteamCog.UserSelectView(steam_api)
-    interaction = SimpleNamespace(edit_original_response=AsyncMock())
+    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
     members = [SimpleNamespace(id=123, name="Alice"), SimpleNamespace(id=456, name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
 
-    embed = interaction.edit_original_response.await_args.kwargs["embed"]
+    embed = interaction.response.edit_message.await_args.kwargs["embed"]
     assert "Games: Outer Wilds" in embed.description
     assert "Bob has no games" in embed.description
 
@@ -94,11 +94,11 @@ async def test_select_users_handles_long_game_lists():
     games = {f"Game {i:03d} " + "x" * 30 for i in range(100)}
     steam_api = MockSteamAPI(games=games, counts={123: 4})
     view = SteamCog.UserSelectView(steam_api)
-    interaction = SimpleNamespace(edit_original_response=AsyncMock())
+    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
     view.select_users._values = [SimpleNamespace(id=123, name="Alice")]
 
     await view.select_users.callback(interaction)
 
-    embed = interaction.edit_original_response.await_args.kwargs["embed"]
+    embed = interaction.response.edit_message.await_args.kwargs["embed"]
     assert "Users: Alice" in embed.description
     assert "Games:" in embed.description
