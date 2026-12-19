@@ -45,9 +45,7 @@ class SteamCog(commands.Cog):
 
     @app_commands.command(description="Returns the games in common for the selected discord users")
     async def get_games_in_common(self, interaction: discord.Interaction):
-        await interaction.response.send_message(
-            "Select users to compare:", view=self.UserSelectView(self.steam_api), ephemeral=True
-        )
+        await interaction.response.send_message("Select users to compare:", view=self.UserSelectView(self.steam_api))
 
 
 async def setup(bot):
