@@ -36,7 +36,6 @@ class SteamCog(commands.Cog):
             response = f"""
 ### Users
 {", ".join(member_names)}
-
 ### Games
 {", ".join(games_in_common) if len(games_in_common) != 0 else "None!"}
 """
@@ -47,9 +46,7 @@ class SteamCog(commands.Cog):
             results_embed = discord.Embed(title="Games in Common", description=response, color=discord.Color.blurple())
 
             if all(value == 0 for value in counts.values()):
-                results_embed.set_footer(
-                    text="There was probably an issue with the steam API as nobody has any games!"
-                )
+                results_embed.set_footer(text="There was probably an issue with the steam API as nobody has any games!")
             else:
                 empty_users = []
                 for user_id, name in zip(user_ids, member_names):
@@ -61,7 +58,7 @@ class SteamCog(commands.Cog):
                         text=f"{', '.join(empty_users)} has no games, there probably was an issue! Try adding the mapping"
                     )
 
-            await interaction.response.edit_message(embed=results_embed)
+            await interaction.response.edit_message(content=None, embed=results_embed, view=None)
             self.stop()
 
     @app_commands.command(description="Returns the games in common for the selected discord users")
