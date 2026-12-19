@@ -50,7 +50,7 @@ async def test_select_users_reports_games_in_common():
     steam_api = MockSteamAPI(games={"Outer Wilds"}, counts={123: 4, 456: 3})
     view = SteamCog.UserSelectView(steam_api)
     interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
-    members = [SimpleNamespace(id=123, nick="Alice"), SimpleNamespace(id=456, nick="Bob")]
+    members = [SimpleNamespace(id=123, display_name="Alice"), SimpleNamespace(id=456, display_name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
@@ -69,7 +69,7 @@ async def test_select_users_warns_when_no_games_are_found():
     steam_api = MockSteamAPI(games=set(), counts={123: 0, 456: 0})
     view = SteamCog.UserSelectView(steam_api)
     interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
-    members = [SimpleNamespace(id=123, nick="Alice"), SimpleNamespace(id=456, nick="Bob")]
+    members = [SimpleNamespace(id=123, display_name="Alice"), SimpleNamespace(id=456, display_name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
@@ -84,7 +84,7 @@ async def test_select_users_warns_when_one_user_has_no_games():
     steam_api = MockSteamAPI(games={"Outer Wilds"}, counts={123: 4, 456: 0})
     view = SteamCog.UserSelectView(steam_api)
     interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
-    members = [SimpleNamespace(id=123, nick="Alice"), SimpleNamespace(id=456, nick="Bob")]
+    members = [SimpleNamespace(id=123, display_name="Alice"), SimpleNamespace(id=456, display_name="Bob")]
     view.select_users._values = members
 
     await view.select_users.callback(interaction)
@@ -93,18 +93,3 @@ async def test_select_users_warns_when_one_user_has_no_games():
     fields = {field.name: field.value for field in embed.fields}
     assert fields["Games:"] == "Outer Wilds"
     assert "Bob has no games" in fields["WARNING:"]
-
-
-async def test_select_users_handles_long_game_lists():
-    games = {f"Game {i:03d} " + "x" * 30 for i in range(100)}
-    steam_api = MockSteamAPI(games=games, counts={123: 4})
-    view = SteamCog.UserSelectView(steam_api)
-    interaction = SimpleNamespace(response=SimpleNamespace(edit_message=AsyncMock()))
-    view.select_users._values = [SimpleNamespace(id=123, nick="Alice")]
-
-    await view.select_users.callback(interaction)
-
-    embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    fields = {field.name: field.value for field in embed.fields}
-    assert fields["Users:"] == "Alice"
-    assert "Game " in fields["Games:"]

@@ -30,7 +30,7 @@ class SteamCog(commands.Cog):
         async def select_users(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
             members = select.values
             user_ids = [member.id for member in members]
-            member_names = [member.nick for member in members]
+            member_names = [member.display_name for member in members]
 
             games_in_common, counts = await self.steam_api.get_games_in_common(user_ids)
             results_embed = discord.Embed(title="Games in Common", color=discord.Color.blurple())
