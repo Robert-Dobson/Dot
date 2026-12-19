@@ -30,18 +30,22 @@ class SteamCog(commands.Cog):
         async def select_users(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
             members = select.values
             user_ids = [member.id for member in members]
-            games_in_common, counts = await self.steam_api.get_games_in_common(user_ids)
-            response = f"Games in common : {', '.join(games_in_common) if len(games_in_common) != 0 else 'None!'}"
-            if all(value == 0 for value in counts.values()):
-                response += "\nThere was probably an issue with the steam API as nobody has any games!"
-            else:
-                for user_id, member in zip(user_ids, members):
-                    if counts[user_id] == 0:
-                        response += f"\n{member.name} has no games, there probably was an issue! Try adding the mapping"
+            member_names = [member.name for member in members]
 
-            if len(response) > 2000:
-                response = response[:1997] + "..."
-            await interaction.response.send_message(response)
+            games_in_common, counts = await self.steam_api.get_games_in_common(user_ids)
+            response = f"Users: {', '.join(member_names)}"
+            response += f"\n\nGames: {', '.join(games_in_common) if len(games_in_common) != 0 else 'None!'}"
+            if all(value == 0 for value in counts.values()):
+                response += "\n\nThere was probably an issue with the steam API as nobody has any games!"
+            else:
+                for user_id, name in zip(user_ids, member_names):
+                    if counts[user_id] == 0:
+                        response += f"\n\n{name} has no games, there probably was an issue! Try adding the mapping"
+
+            results_embed = discord.Embed(title="Games in Common", description=response, color=discord.Color.blurple())
+
+            await interaction.edit_original_response(embed=results_embed)
+            self.stop()
 
     @app_commands.command(description="Returns the games in common for the selected discord users")
     async def get_games_in_common(self, interaction: discord.Interaction):
