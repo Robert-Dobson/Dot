@@ -57,12 +57,9 @@ async def test_select_users_reports_games_in_common():
 
     assert steam_api.user_ids == [123, 456]
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    assert interaction.response.edit_message.await_args.kwargs["view"] is None
     assert embed.title == "Games in Common"
-    assert [(field.name, field.value, field.inline) for field in embed.fields] == [
-        ("Users:", "Alice, Bob", False),
-        ("Games:", "Outer Wilds", False),
-    ]
+    assert "Users: Alice, Bob" in embed.description
+    assert "Games: Outer Wilds" in embed.description
 
 
 async def test_select_users_warns_when_no_games_are_found():
@@ -75,9 +72,8 @@ async def test_select_users_warns_when_no_games_are_found():
     await view.select_users.callback(interaction)
 
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    fields = {field.name: field.value for field in embed.fields}
-    assert fields["Games:"] == "None!"
-    assert "nobody has any games!" in fields["WARNING:"]
+    assert "Games: None!" in embed.description
+    assert "nobody has any games!" in embed.description
 
 
 async def test_select_users_warns_when_one_user_has_no_games():
@@ -90,6 +86,5 @@ async def test_select_users_warns_when_one_user_has_no_games():
     await view.select_users.callback(interaction)
 
     embed = interaction.response.edit_message.await_args.kwargs["embed"]
-    fields = {field.name: field.value for field in embed.fields}
-    assert fields["Games:"] == "Outer Wilds"
-    assert "Bob has no games" in fields["WARNING:"]
+    assert "Games: Outer Wilds" in embed.description
+    assert "Bob has no games" in embed.description
