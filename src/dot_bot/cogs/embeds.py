@@ -91,6 +91,5 @@ async def setup(bot):
         ),
         LinkFixer(name="Twitter", original_domain="twitter.com", replacement_domains=["fxtwitter.com", "vxtwitter.com"]),
         LinkFixer(name="x", original_domain="x.com", replacement_domains=["fixupx.com", "fixvx.com"]),
-        LinkFixer(name="Spotify", original_domain="spotify.com", replacement_domains=["fixspotify.com", "fixspotify.com"]),
     ]
     await bot.add_cog(EmbedCog(bot, link_providers))
