@@ -16,6 +16,7 @@ COGS = (
     "dot_bot.cogs.misc",
     # "dot_bot.cogs.music",  # Disabled as yt-dlp does not work
     "dot_bot.cogs.steps",
+    "dot_bot.cogs.steam",
 )
 
 
