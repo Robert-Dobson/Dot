@@ -68,7 +68,10 @@ class SteamAPI:
 
     async def _read_mapping(self) -> dict[str, int]:
         async with self.lock:
-            return json.loads(self.mapping_file.read_text())
+            if self.mapping_file.exists():
+                return json.loads(self.mapping_file.read_text())
+            else:
+                return {}
 
     async def _write_mapping(self, mapping: dict[str, int]):
         async with self.lock:

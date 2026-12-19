@@ -1,5 +1,6 @@
 import json
 from copy import deepcopy
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -118,6 +119,16 @@ async def test_set_discord_to_steam_id_mapping_adds_new_mapping(setup_mapping):
     await steam.set_discord_to_steam_id_mapping(7, 42)
 
     mapping = json.loads(setup_mapping.read_text())
+    assert mapping["7"] == 42
+
+
+async def test_set_discord_to_steam_id_creates_mapping_file(tmp_path):
+    file = str(tmp_path / "mapping.json")
+    steam = SteamAPI("", file)
+
+    await steam.set_discord_to_steam_id_mapping(7, 42)
+
+    mapping = json.loads(Path(file).read_text())
     assert mapping["7"] == 42
 
 
