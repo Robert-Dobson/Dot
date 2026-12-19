@@ -19,7 +19,7 @@ class SteamAPI:
         # https://partner.steamgames.com/doc/webapi/iplayerservice
         payload = {
             "key": self.api_key,
-            "steam_id": steam_id,
+            "steamid": steam_id,
             "include_appinfo": True,
             "include_played_free_games": True,
             "appids_filter": 0,
