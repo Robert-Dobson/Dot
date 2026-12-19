@@ -30,21 +30,27 @@ class SteamCog(commands.Cog):
         async def select_users(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
             members = select.values
             user_ids = [member.id for member in members]
-            member_names = [member.name for member in members]
+            member_names = [member.nick for member in members]
 
             games_in_common, counts = await self.steam_api.get_games_in_common(user_ids)
-            response = f"Users: {', '.join(member_names)}"
-            response += f"\n\nGames: {', '.join(games_in_common) if len(games_in_common) != 0 else 'None!'}"
+            results_embed = discord.Embed(title="Games in Common", color=discord.Color.blurple())
+            results_embed.add_field(name="Users:", value=f"{', '.join(member_names)}", inline=False)
+            results_embed.add_field(
+                name="Games:", value=f"{', '.join(games_in_common) if len(games_in_common) != 0 else 'None!'}", inline=False
+            )
             if all(value == 0 for value in counts.values()):
-                response += "\n\nThere was probably an issue with the steam API as nobody has any games!"
+                results_embed.add_field(
+                    name="WARNING:", value="There was probably an issue with the steam API as nobody has any games!"
+                )
             else:
+                warning = ""
                 for user_id, name in zip(user_ids, member_names):
                     if counts[user_id] == 0:
-                        response += f"\n\n{name} has no games, there probably was an issue! Try adding the mapping"
+                        warning += f"{name} has no games, there probably was an issue! Try adding the mapping\n"
+                if warning != "":
+                    results_embed.add_field(name="WARNING:", value=warning, inline=False)
 
-            results_embed = discord.Embed(title="Games in Common", description=response, color=discord.Color.blurple())
-
-            await interaction.response.edit_message(embed=results_embed)
+            await interaction.response.edit_message(embed=results_embed, view=None)
             self.stop()
 
     @app_commands.command(description="Returns the games in common for the selected discord users")
