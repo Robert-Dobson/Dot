@@ -49,5 +49,10 @@ class SteamCog(commands.Cog):
 
 
 async def setup(bot):
-    steam_api = SteamAPI(os.environ["steam_api_key"], "./steam_mappings.json")
+    steam_api_key = os.getenv("steam_api_key")
+    if not steam_api_key:
+        logger.warning("Steam API key not found in environment variables.")
+        steam_api_key = ""
+
+    steam_api = SteamAPI(steam_api_key, "./steam_mappings.json")
     await bot.add_cog(SteamCog(bot, steam_api))
